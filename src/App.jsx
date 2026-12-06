@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { CalendarDays, Camera, Clock3, Heart, Mail, MapPin, MoveUpRight, Sprout } from 'lucide-react'
+import { CalendarDays, Camera, Clock3, Heart, MapPin, MoveUpRight, Sprout } from 'lucide-react'
 import { event as party } from './event.js'
 import { Rsvp, useGuest } from './Rsvp.jsx'
 
@@ -30,7 +30,7 @@ export default function App() {
   const [opened, setOpened] = useState(false)
   const [opening, setOpening] = useState(false)
   const timeout = useRef(null)
-  const destination = useRef('story')
+  const title = useRef(null)
   const guestState = useGuest()
   const { guest } = guestState
   const scrollTo = id => {
@@ -39,17 +39,15 @@ export default function App() {
     el.scrollIntoView({ behavior: reduced() ? 'instant' : 'smooth', block: 'start' })
     el.querySelector('h2')?.focus({ preventScroll: true })
   }
-  function openTo(id = 'story') {
-    if (opened) { scrollTo(id); return }
-    destination.current = id
-    if (opening) return
+  function openEnvelope() {
+    if (timeout.current !== null) return
     setOpening(true)
-    timeout.current = setTimeout(() => { setOpened(true); setOpening(false) }, reduced() ? 0 : 940)
+    timeout.current = setTimeout(() => setOpened(true), reduced() ? 0 : 1250)
   }
   useEffect(() => () => clearTimeout(timeout.current), [])
   useEffect(() => {
     if (!opened) return
-    scrollTo(destination.current)
+    title.current?.focus({ preventScroll: true })
     if (reduced() || !window.IntersectionObserver) return
     const thresholds = Array.from({ length: 21 }, (_, i) => i / 20)
     const obs = new IntersectionObserver(entries => {
@@ -64,27 +62,28 @@ export default function App() {
     return () => obs.disconnect()
   }, [opened])
   const maps = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(party.venue + ', ' + party.address + ', ' + party.town)
-  return <>
+  if (!opened) return <main className="envelope-intro">
+    <Envelope opened={opening} onOpen={openEnvelope}/>
+  </main>
+  return <div className="revealed-invitation">
     <a className="skip" href="#letter">Skip to invitation</a>
     <header className="mast"><div className="mast-inner">
       <a className="brand" href="#letter" aria-label="Abraam and Maria, invitation home">A<span>&amp;</span>M</a>
       <nav aria-label="Invitation sections">{nav.map(([id,label]) =>
-        <button type="button" key={id} className={id === 'rsvp' ? 'nav-reply' : ''} onClick={() => openTo(id)}>{label}</button>
+        <button type="button" key={id} className={id === 'rsvp' ? 'nav-reply' : ''} onClick={() => scrollTo(id)}>{label}</button>
       )}</nav>
     </div></header>
     <main>
       <section className="letter" id="letter" aria-labelledby="letter-title"><div className="hero-grid">
         <div className="hero-words"><div className="eyebrow hero-label"><span/> An engagement invitation</div>
-          <h1 id="letter-title">A letter<br/><em>for you.</em></h1>
+          <h1 id="letter-title" ref={title} tabIndex="-1">A letter<br/><em>for you.</em></h1>
           <p className="hero-copy">{guest && guest.name !== 'Sample Guest' ? 'Dear ' + guest.name + ', we’d' : 'We’d'} love for you to join us as we celebrate our engagement by the sea.</p>
           <p className="signature">Abraam <span>&amp;</span> Maria</p>
-          <button type="button" className="primary hero-open" onClick={() => openTo('story')}><Mail size={18} strokeWidth={1.5}/>{opening ? 'Opening…' : opened ? 'Read the invitation' : 'Open your invitation'}</button>
         </div>
-        <div className="stage"><Envelope opened={opening || opened} onOpen={() => openTo('story')}/></div>
       </div>
       <div className="byline"><span><CalendarDays/> March 6, 2027</span><i aria-hidden="true"/><span><MapPin/> Daytona Beach Shores, FL</span></div>
       </section>
-      {opened && <div className="inside">
+      <div className="inside">
         <section id="story" className="section story" aria-labelledby="story-title"><div className="story-inner fade">
           <Photo/><div className="story-copy"><div className="eyebrow ruled">Our story</div><h2 id="story-title" tabIndex="-1">From miles apart<br/>to <em>forever.</em></h2>
           {party.story.map(text => <p key={text}>{text}</p>)}</div>
@@ -100,8 +99,8 @@ export default function App() {
           <p className="age-note"><Heart size={17}/><span>We look forward to sharing this evening with guests ages 16 and up. Thank you for making arrangements for your little ones.</span></p>
         </div></section>
         <Rsvp state={guestState}/>
-      </div>}
+      </div>
     </main>
-    {opened && <footer><span className="foot-names">Abraam <em>&amp;</em> Maria</span><span>March 6, 2027</span></footer>}
-  </>
+    <footer><span className="foot-names">Abraam <em>&amp;</em> Maria</span><span>March 6, 2027</span></footer>
+  </div>
 }

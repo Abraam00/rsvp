@@ -64,7 +64,7 @@ h1 em { margin-left: -.03em }
 .flap-shadow { transform-origin: top; transform-style: preserve-3d; transition: transform .62s cubic-bezier(.56,.04,.35,1); filter: drop-shadow(1px 3px 1.7px #88645066) }
 .envelope-flap { position: absolute; inset: 0; display: block; background: linear-gradient(172deg,#fae4d9,#ebc8bb 67%,#dfbca9); clip-path: polygon(0 0,100% 0,52% 58%,50% 59%,48% 58%) }
 .envelope-flap::after,.left-fold::after,.right-fold::after,.bottom-fold::after { content: ''; position: absolute; inset: 0; background: url('./assets/stationery.webp') center/430%; mix-blend-mode: multiply; opacity: .21 }
-.wax { position: absolute; left: 50%; top: 53%; width: 19.5%; aspect-ratio: 1; display: grid; place-items: center; transform: translate(-50%,-50%) rotate(-3deg); border-radius: 47% 52% 45% 53% / 53% 43% 55% 45%; box-shadow: 1px 3px 4px #7f553da6, inset 2px 2px 3px #ffe6a3, inset -2px -2px 3px #7e572b; background: conic-gradient(from 40deg,#ba8f49,#e2bd76,#966831,#ecca82,#b78946,#f9dea0,#b58546); transition: opacity .26s, transform .32s }
+.wax { position: absolute; left: 50%; top: 53%; width: 19.5%; aspect-ratio: 1; display: grid; place-items: center; transform: translate(-50%,-50%) rotate(-3deg); border-radius: 50%; box-shadow: 1px 3px 4px #7f553da6, inset 2px 2px 3px #ffe6a3, inset -2px -2px 3px #7e572b; background: conic-gradient(from 40deg,#ba8f49,#e2bd76,#966831,#ecca82,#b78946,#f9dea0,#b58546); transition: opacity .26s, transform .32s }
 .wax-face { width: 80%; aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 1px solid #ac813c; border-radius: 50%; box-shadow: inset 1px 2px 2px #896132,1px 1px 1px #ffe7a5; background: linear-gradient(140deg,#e8c981,#cba35e 62%,#d9b674); color: #896735; text-shadow: 0 1px 0 #ffe5a2 }
 .wax-face svg { width: 29%; height: 28%; margin-bottom: -5%; filter: drop-shadow(0 1px 0 #f7dfa0) }
 .wax-face span { font: italic 600 clamp(1.3rem,2.6vw,2.6rem)/.9 var(--serif); letter-spacing: -.1em; padding-right: .1em }
@@ -161,3 +161,26 @@ footer { display: flex; justify-content: space-between; align-items: center; pad
   *,*::before,*::after { scroll-behavior: auto !important; transition: none !important; animation: none !important }
   .fade { opacity: 1 !important; transform: none !important }
 }
+
+.envelope-intro {
+  min-height: 100vh; min-height: 100svh; display: grid; place-items: center;
+  background: radial-gradient(ellipse at 50% 44%, #fffaf3 15%, #f2e5d9);
+  overflow: hidden;
+}
+.envelope-intro .flatlay {
+  width: min(76vw, 66svh, 530px); aspect-ratio: 1.54;
+  background: transparent; overflow: visible;
+}
+.envelope-intro .flatlay::after { display: none }
+.envelope-intro .envelope-art { width: 100%; transform: rotate(-4deg) }
+.envelope-intro .flatlay:hover .envelope-art { transform: translateY(-2px) rotate(-3deg) }
+.envelope-intro .opened { animation: envelope-depart .38s .88s ease-in both }
+.envelope-intro .opened .flap-shadow { z-index: auto }
+@keyframes envelope-depart { from { opacity: 1 } to { opacity: 0; translate: 0 12px } }
+.revealed-invitation { animation: reveal-invitation .6s ease-out both }
+@keyframes reveal-invitation { from { opacity: 0; transform: translateY(10px) } to { opacity: 1; transform: none } }
+.revealed-invitation .hero-grid { display: block; text-align: center }
+.revealed-invitation .hero-label { justify-content: center }
+.revealed-invitation .hero-copy { margin-inline: auto }
+
+.household-intro { margin: 0 0 1.25rem; color: var(--muted) }

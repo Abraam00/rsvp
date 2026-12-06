@@ -1,3 +1,4 @@
+import HouseholdRsvp from './HouseholdRsvp.jsx'
 import { useEffect, useState } from 'react'
 import { Check, Heart, Mail, PencilLine } from 'lucide-react'
 
@@ -61,6 +62,8 @@ export function Rsvp({ state }) {
     content = <div className="reply-status" role="status"><Mail size={25} strokeWidth={1.3}/>
       <p>{!token ? 'Please open the personal link in your invitation text to send your reply.' : !valid ? 'This link looks incomplete. Please reopen the invitation in your text.' : loadError || 'Opening your personal RSVP. This may take a moment…'}</p>
       {loadError && <button className="text-button" onClick={retry}>Try again</button>}</div>
+  } else if (guest.seats?.length) {
+    content = <HouseholdRsvp guest={guest} save={state.save}/>
   } else if (guest.attendance !== 'pending' && !editing) {
     content = <div className="reply-status" aria-live="polite"><Check size={28} strokeWidth={1.4}/>
       <h3>{guest.attendance === 'yes' ? 'We’ll see you there!' : 'We’ll miss you!'}</h3>
