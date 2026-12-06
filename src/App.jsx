@@ -1,124 +1,107 @@
-import { useEffect, useState } from 'react'
-import { CalendarDays, Clock3, MapPin, Heart, Sparkles, CheckCircle2, ChevronDown } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { CalendarDays, Camera, Clock3, Heart, Mail, MapPin, MoveUpRight, Sprout } from 'lucide-react'
+import { event as party } from './event.js'
+import { Rsvp, useGuest } from './Rsvp.jsx'
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL || ''
+const nav = [['story','Our story'], ['details','The celebration'], ['rsvp','RSVP']]
+const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-function Envelope({ onOpen, opened }) {
-  return (
-    <button className={`envelope-stage ${opened ? 'opened' : ''}`} onClick={onOpen} aria-label="Open your invitation" disabled={opened}>
-      <span className="envelope-hint">A little something for you</span>
-      <span className="envelope" aria-hidden="true">
-        <span className="letter"><span>You're invited</span><Heart size={20} fill="currentColor" /></span>
-        <span className="envelope-back" />
-        <span className="envelope-front" />
-        <span className="flap" />
-        <span className="bow"><i /><i /><b /></span>
-      </span>
-      <span className="open-label">Tap to open <Sparkles size={15} /></span>
-    </button>
-  )
+function Envelope({ opened, onOpen }) {
+  return <button type="button" className={'flatlay' + (opened ? ' opened' : '')} onClick={onOpen} aria-label={opened ? 'Read the invitation' : 'Break the gold seal and open the invitation'}>
+    <span className="envelope-art" aria-hidden="true">
+      <span className="envelope-base"/>
+      <span className="inner-card"><i>A &amp; M</i><small>March 6, 2027</small></span>
+      <span className="pocket"/><span className="left-fold"/><span className="right-fold"/><span className="bottom-fold"/>
+      <span className="flap-shadow"><span className="envelope-flap"/></span>
+      <span className="wax"><span className="wax-face"><Sprout size={20} strokeWidth={1.4}/><span>am</span></span></span>
+    </span>
+  </button>
 }
 
-function App() {
+function Photo() {
+  const [failed, setFailed] = useState(false)
+  return <figure className="portrait-frame"><div className="portrait-inner">
+    {party.photo && !failed ? <img src={import.meta.env.BASE_URL + party.photo} alt={party.photoAlt} onError={() => setFailed(true)}/> :
+      <div className="photo-placeholder"><span className="photo-mono" aria-hidden="true">A<span>&amp;</span>M</span><span><Camera size={15}/> Our photo, coming soon</span></div>}
+    </div><figcaption>Abraam <i>&amp;</i> Maria</figcaption></figure>
+}
+
+export default function App() {
   const [opened, setOpened] = useState(false)
-  const [form, setForm] = useState({ name: '', email: '', attendance: 'yes', guests: '1', dietary: '', message: '' })
-  const [status, setStatus] = useState({ type: '', message: '' })
-  const [busy, setBusy] = useState(false)
-
-  useEffect(() => {
-    if (opened) setTimeout(() => document.getElementById('story')?.scrollIntoView({ behavior: 'smooth' }), 650)
-  }, [opened])
-
-  const update = (e) => setForm({ ...form, [e.target.name]: e.target.value })
-
-  async function submit(e) {
-    e.preventDefault()
-    setBusy(true)
-    setStatus({ type: '', message: '' })
-    try {
-      const response = await fetch(`${API_BASE}/api/rsvps`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...form, guests: Number(form.guests) })
-      })
-      const data = await response.json()
-      if (!response.ok) throw new Error(data.message || 'We could not submit your RSVP. Please try again.')
-      setStatus({ type: 'success', message: 'Thank you! Your RSVP has been received. We can’t wait to celebrate with you.' })
-      setForm({ name: '', email: '', attendance: 'yes', guests: '1', dietary: '', message: '' })
-    } catch (err) {
-      setStatus({ type: 'error', message: err.message || 'Something went wrong. Please try again.' })
-    } finally { setBusy(false) }
+  const [opening, setOpening] = useState(false)
+  const timeout = useRef(null)
+  const destination = useRef('story')
+  const guestState = useGuest()
+  const { guest } = guestState
+  const scrollTo = id => {
+    const el = document.getElementById(id)
+    if (!el) return
+    el.scrollIntoView({ behavior: reduced() ? 'instant' : 'smooth', block: 'start' })
+    el.querySelector('h2')?.focus({ preventScroll: true })
   }
-
-  return (
+  function openTo(id = 'story') {
+    if (opened) { scrollTo(id); return }
+    destination.current = id
+    if (opening) return
+    setOpening(true)
+    timeout.current = setTimeout(() => { setOpened(true); setOpening(false) }, reduced() ? 0 : 940)
+  }
+  useEffect(() => () => clearTimeout(timeout.current), [])
+  useEffect(() => {
+    if (!opened) return
+    scrollTo(destination.current)
+    if (reduced() || !window.IntersectionObserver) return
+    const thresholds = Array.from({ length: 21 }, (_, i) => i / 20)
+    const obs = new IntersectionObserver(entries => {
+      for (const e of entries) {
+        // Cap against the viewport for tall sections on phones.
+        const portion = e.intersectionRect.height / Math.min(e.target.clientHeight || 1, window.innerHeight)
+        e.target.style.setProperty('--reveal', String(Math.min(1, 0.25 + portion * 1.85)))
+        e.target.style.setProperty('--rise', Math.max(0, 10 - portion * 30) + 'px')
+      }
+    }, { threshold: thresholds })
+    document.querySelectorAll('.fade').forEach(el => obs.observe(el))
+    return () => obs.disconnect()
+  }, [opened])
+  const maps = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(party.venue + ', ' + party.address + ', ' + party.town)
+  return <>
+    <a className="skip" href="#letter">Skip to invitation</a>
+    <header className="mast"><div className="mast-inner">
+      <a className="brand" href="#letter" aria-label="Abraam and Maria, invitation home">A<span>&amp;</span>M</a>
+      <nav aria-label="Invitation sections">{nav.map(([id,label]) =>
+        <button type="button" key={id} className={id === 'rsvp' ? 'nav-reply' : ''} onClick={() => openTo(id)}>{label}</button>
+      )}</nav>
+    </div></header>
     <main>
-      <section className={`hero ${opened ? 'is-open' : ''}`}>
-        <Envelope onOpen={() => setOpened(true)} opened={opened} />
-        {opened && (
-          <div className="hero-reveal">
-            <p className="eyebrow">With full hearts & happy smiles</p>
-            <h1>We're getting<br /><em>engaged!</em></h1>
-            <div className="ornament"><span /> <Heart size={16} fill="currentColor" /> <span /></div>
-            <p className="hero-sub">And we'd love to celebrate this beautiful beginning with you.</p>
-            <a className="scroll-cue" href="#story">Discover your invitation <ChevronDown size={16} /></a>
-          </div>
-        )}
-        <div className="hero-sparkle sparkle-one">✧</div><div className="hero-sparkle sparkle-two">✦</div>
-      </section>
-
-      <div className="site-content">
-        <section className="intro section reveal" id="story">
-          <p className="eyebrow">A love story worth celebrating</p>
-          <h2>Two hearts, one <em>beautiful</em> adventure.</h2>
-          <div className="photo-frame">
-            <img src={`${import.meta.env.BASE_URL}couple-photo.jpg`} alt="The happy couple" onError={(e) => { e.currentTarget.style.display = 'none' }} />
-            <div className="photo-placeholder">Your favorite photo together goes here</div>
-          </div>
-          <p className="body-copy">Some of life's sweetest moments are made even more special when shared with the people we love. As we begin this next chapter together, we're so grateful for the family and friends who have been part of our story. We'd be delighted to have you with us for this special celebration.</p>
-          <div className="signature">With love, <span>Your names here</span></div>
-        </section>
-
-        <section className="invitation section">
-          <div className="section-flower">✿</div>
-          <p className="eyebrow">Please join us</p>
-          <h2>For an evening of<br /><em>love & celebration</em></h2>
-          <p className="body-copy narrow">Together with our families, we invite you to celebrate our engagement and the beginning of our forever.</p>
-          <div className="details-card">
-            <div className="detail"><CalendarDays /><div><small>THE DATE</small><strong>Saturday, March 6, 2027</strong></div></div>
-            <div className="detail"><Clock3 /><div><small>THE TIME</small><strong>6:00 in the evening</strong></div></div>
-            <div className="detail"><MapPin /><div><small>THE PLACE</small><strong>The Shores Resort & Spa</strong><span>Daytona Beach Shores, Florida</span></div></div>
-            <a className="map-link" href="https://www.google.com/maps/search/?api=1&query=The+Shores+Resort+%26+Spa+Daytona+Beach+Shores+Florida" target="_blank" rel="noreferrer">View location <span>↗</span></a>
-          </div>
-          <p className="kind-note"><Heart size={15} fill="currentColor" /> To help everyone enjoy the evening, we kindly request an adults-and-teens celebration for guests ages 16 and older. Thank you for understanding.</p>
-        </section>
-
-        <section className="rsvp-section section" id="rsvp">
-          <p className="eyebrow">We hope you can make it</p>
-          <h2>Kindly <em>reply</em></h2>
-          <p className="body-copy narrow">Please let us know if you'll be joining us. We would appreciate your response at your earliest convenience.</p>
-          <form className="rsvp-form" onSubmit={submit}>
-            <label>Full name<input name="name" value={form.name} onChange={update} required maxLength="100" placeholder="Your name" /></label>
-            <label>Email address<input name="email" type="email" value={form.email} onChange={update} required maxLength="254" placeholder="you@example.com" /></label>
-            <fieldset><legend>Will you be celebrating with us?</legend>
-              <label className="radio"><input type="radio" name="attendance" value="yes" checked={form.attendance === 'yes'} onChange={update} /> Joyfully accepts</label>
-              <label className="radio"><input type="radio" name="attendance" value="no" checked={form.attendance === 'no'} onChange={update} /> Regretfully declines</label>
-            </fieldset>
-            {form.attendance === 'yes' && <label>Number of guests (including you)
-              <select name="guests" value={form.guests} onChange={update}>{[1,2,3,4,5,6].map(n => <option key={n} value={n}>{n}</option>)}</select>
-              <small className="field-hint">Please include only guests named on your invitation.</small>
-            </label>}
-            <label>Dietary requirements <span className="optional">(optional)</span><input name="dietary" value={form.dietary} onChange={update} maxLength="300" placeholder="Let us know of any dietary needs" /></label>
-            <label>A note for the couple <span className="optional">(optional)</span><textarea name="message" value={form.message} onChange={update} maxLength="1000" rows="3" placeholder="Leave us a little message..." /></label>
-            <button className="submit-button" disabled={busy}>{busy ? 'Sending…' : 'Send RSVP'} <Heart size={16} /></button>
-            {status.message && <p className={`form-status ${status.type}`} role="status">{status.type === 'success' && <CheckCircle2 size={18} />}{status.message}</p>}
-          </form>
-          <p className="closing">We can't wait to celebrate with you.</p>
-          <div className="closing-heart"><Heart fill="currentColor" size={18} /></div>
-        </section>
+      <section className="letter" id="letter" aria-labelledby="letter-title"><div className="hero-grid">
+        <div className="hero-words"><div className="eyebrow hero-label"><span/> An engagement invitation</div>
+          <h1 id="letter-title">A letter<br/><em>for you.</em></h1>
+          <p className="hero-copy">{guest && guest.name !== 'Sample Guest' ? 'Dear ' + guest.name + ', we’d' : 'We’d'} love for you to join us as we celebrate our engagement by the sea.</p>
+          <p className="signature">Abraam <span>&amp;</span> Maria</p>
+          <button type="button" className="primary hero-open" onClick={() => openTo('story')}><Mail size={18} strokeWidth={1.5}/>{opening ? 'Opening…' : opened ? 'Read the invitation' : 'Open your invitation'}</button>
+        </div>
+        <div className="stage"><Envelope opened={opening || opened} onOpen={() => openTo('story')}/></div>
       </div>
-      <footer>MADE WITH LOVE <span>✧</span> MARCH 6, 2027</footer>
+      <div className="byline"><span><CalendarDays/> March 6, 2027</span><i aria-hidden="true"/><span><MapPin/> Daytona Beach Shores, FL</span></div>
+      </section>
+      {opened && <div className="inside">
+        <section id="story" className="section story" aria-labelledby="story-title"><div className="story-inner fade">
+          <Photo/><div className="story-copy"><div className="eyebrow ruled">Our story</div><h2 id="story-title" tabIndex="-1">From miles apart<br/>to <em>forever.</em></h2>
+          {party.story.map(text => <p key={text}>{text}</p>)}</div>
+        </div></section>
+        <section id="details" className="section details" aria-labelledby="details-title"><div className="details-inner fade">
+          <div className="eyebrow ruled">The celebration</div><h2 id="details-title" tabIndex="-1">An evening <em>by the sea.</em></h2>
+          <p>Together with our families, we invite you to celebrate our engagement.</p>
+          <div className="event-grid">
+            <div><CalendarDays/><h3>The date</h3><p>{party.date}</p></div>
+            <div><Clock3/><h3>The time</h3><p>{party.time}<small>Eastern time</small></p></div>
+            <div><MapPin/><h3>The venue</h3><p>{party.venue}<small>{party.address}<br/>{party.town} {party.zip}</small></p><a href={maps} target="_blank" rel="noreferrer">Directions <MoveUpRight size={14}/></a></div>
+          </div>
+          <p className="age-note"><Heart size={17}/><span>We look forward to sharing this evening with guests ages 16 and up. Thank you for making arrangements for your little ones.</span></p>
+        </div></section>
+        <Rsvp state={guestState}/>
+      </div>}
     </main>
-  )
+    {opened && <footer><span className="foot-names">Abraam <em>&amp;</em> Maria</span><span>March 6, 2027</span></footer>}
+  </>
 }
-
-export default App
