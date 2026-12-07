@@ -32,19 +32,44 @@ export default function App() {
   const timeout = useRef(null)
   const title = useRef(null)
   const guestState = useGuest()
-  const { guest } = guestState
+  const scrolling = useRef(null)
   const scrollTo = id => {
     const el = document.getElementById(id)
     if (!el) return
-    el.scrollIntoView({ behavior: reduced() ? 'instant' : 'smooth', block: 'start' })
-    el.querySelector('h2')?.focus({ preventScroll: true })
+    scrolling.current?.abort()
+    el.querySelector('h1, h2')?.focus({ preventScroll: true })
+    const start = window.scrollY
+    const end = Math.min(document.documentElement.scrollHeight - window.innerHeight,
+      Math.max(0, start + el.getBoundingClientRect().top - 14))
+    const distance = end - start
+    if (reduced() || Math.abs(distance) < 2) {
+      window.scrollTo(0, end)
+      return
+    }
+    const controller = new AbortController()
+    scrolling.current = controller
+    const stop = () => controller.abort()
+    for (const event of ['wheel', 'touchstart', 'pointerdown', 'keydown']) {
+      window.addEventListener(event, stop, {passive:true, signal:controller.signal})
+    }
+    const began = performance.now()
+    const duration = Math.min(1700, 950 + Math.abs(distance) * .3)
+    function step(now) {
+      if (controller.signal.aborted) return
+      const progress = Math.min(1, (now - began) / duration)
+      const eased = (1 - Math.cos(Math.PI * progress)) / 2
+      window.scrollTo(0, start + distance * eased)
+      if (progress < 1) requestAnimationFrame(step)
+      else stop()
+    }
+    requestAnimationFrame(step)
   }
   function openEnvelope() {
     if (timeout.current !== null) return
     setOpening(true)
-    timeout.current = setTimeout(() => setOpened(true), reduced() ? 0 : 1250)
+    timeout.current = setTimeout(() => setOpened(true), reduced() ? 0 : 2400)
   }
-  useEffect(() => () => clearTimeout(timeout.current), [])
+  useEffect(() => () => { clearTimeout(timeout.current); scrolling.current?.abort() }, [])
   useEffect(() => {
     if (!opened) return
     title.current?.focus({ preventScroll: true })
@@ -54,8 +79,8 @@ export default function App() {
       for (const e of entries) {
         // Cap against the viewport for tall sections on phones.
         const portion = e.intersectionRect.height / Math.min(e.target.clientHeight || 1, window.innerHeight)
-        e.target.style.setProperty('--reveal', String(Math.min(1, 0.25 + portion * 1.85)))
-        e.target.style.setProperty('--rise', Math.max(0, 10 - portion * 30) + 'px')
+        e.target.style.setProperty('--reveal', String(Math.min(1, 0.22 + portion * 1.25)))
+        e.target.style.setProperty('--rise', Math.max(0, 14 - portion * 22) + 'px')
       }
     }, { threshold: thresholds })
     document.querySelectorAll('.fade').forEach(el => obs.observe(el))
@@ -66,26 +91,17 @@ export default function App() {
     <Envelope opened={opening} onOpen={openEnvelope}/>
   </main>
   return <div className="revealed-invitation">
-    <a className="skip" href="#letter">Skip to invitation</a>
+    <a className="skip" href="#story">Skip to invitation</a>
     <header className="mast"><div className="mast-inner">
-      <a className="brand" href="#letter" aria-label="Abraam and Maria, invitation home">A<span>&amp;</span>M</a>
+      <a className="brand" href="#story" aria-label="Abraam and Maria, invitation home">A<span>&amp;</span>M</a>
       <nav aria-label="Invitation sections">{nav.map(([id,label]) =>
         <button type="button" key={id} className={id === 'rsvp' ? 'nav-reply' : ''} onClick={() => scrollTo(id)}>{label}</button>
       )}</nav>
     </div></header>
     <main>
-      <section className="letter" id="letter" aria-labelledby="letter-title"><div className="hero-grid">
-        <div className="hero-words"><div className="eyebrow hero-label"><span/> An engagement invitation</div>
-          <h1 id="letter-title" ref={title} tabIndex="-1">A letter<br/><em>for you.</em></h1>
-          <p className="hero-copy">{guest && guest.name !== 'Sample Guest' ? 'Dear ' + guest.name + ', we’d' : 'We’d'} love for you to join us as we celebrate our engagement by the sea.</p>
-          <p className="signature">Abraam <span>&amp;</span> Maria</p>
-        </div>
-      </div>
-      <div className="byline"><span><CalendarDays/> March 6, 2027</span><i aria-hidden="true"/><span><MapPin/> Daytona Beach Shores, FL</span></div>
-      </section>
       <div className="inside">
         <section id="story" className="section story" aria-labelledby="story-title"><div className="story-inner fade">
-          <Photo/><div className="story-copy"><div className="eyebrow ruled">Our story</div><h2 id="story-title" tabIndex="-1">From miles apart<br/>to <em>forever.</em></h2>
+          <Photo/><div className="story-copy"><div className="eyebrow ruled">Our story</div><h1 ref={title} id="story-title" tabIndex="-1">From miles apart<br/>to <em>forever.</em></h1>
           {party.story.map(text => <p key={text}>{text}</p>)}</div>
         </div></section>
         <section id="details" className="section details" aria-labelledby="details-title"><div className="details-inner fade">
@@ -96,7 +112,7 @@ export default function App() {
             <div><Clock3/><h3>The time</h3><p>{party.time}<small>Eastern time</small></p></div>
             <div><MapPin/><h3>The venue</h3><p>{party.venue}<small>{party.address}<br/>{party.town} {party.zip}</small></p><a href={maps} target="_blank" rel="noreferrer">Directions <MoveUpRight size={14}/></a></div>
           </div>
-          <p className="age-note"><Heart size={17}/><span>We look forward to sharing this evening with guests ages 16 and up. Thank you for making arrangements for your little ones.</span></p>
+          <p className="age-note"><Heart size={17}/><span>We look forward to sharing this evening with guests <strong>ages 16 and up</strong>. Thank you for making arrangements for your little ones.</span></p>
         </div></section>
         <Rsvp state={guestState}/>
       </div>
