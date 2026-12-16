@@ -66,9 +66,9 @@ h1 em { margin-left: -.03em }
 .envelope-flap { position: absolute; inset: 0; display: block; background: linear-gradient(172deg,#fae4d9,#ebc8bb 67%,#dfbca9); clip-path: polygon(0 0,100% 0,52% 58%,50% 59%,48% 58%) }
 .envelope-flap::after,.left-fold::after,.right-fold::after,.bottom-fold::after { content: ''; position: absolute; inset: 0; background: url('./assets/stationery.webp') center/430%; mix-blend-mode: multiply; opacity: .21 }
 .wax { z-index: 5; position: absolute; left: 50%; top: 53%; width: 19.5%; aspect-ratio: 1; display: grid; place-items: center; transform: translate(-50%,-50%) rotate(-3deg); border-radius: 50%; box-shadow: 1px 3px 4px #7f553da6, inset 2px 2px 3px #ffe6a3, inset -2px -2px 3px #7e572b; background: conic-gradient(from 40deg,#ba8f49,#e2bd76,#966831,#ecca82,#b78946,#f9dea0,#b58546); transition: opacity .48s, transform .58s }
-.wax-face { width: 80%; aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 1px solid #ac813c; border-radius: 50%; box-shadow: inset 1px 2px 2px #896132,1px 1px 1px #ffe7a5; background: linear-gradient(140deg,#e8c981,#cba35e 62%,#d9b674); color: #896735; text-shadow: 0 1px 0 #ffe5a2 }
+.wax-face { container-type: inline-size; width: 80%; aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 1px solid #ac813c; border-radius: 50%; box-shadow: inset 1px 2px 2px #896132,1px 1px 1px #ffe7a5; background: linear-gradient(140deg,#e8c981,#cba35e 62%,#d9b674); color: #896735; text-shadow: 0 1px 0 #ffe5a2 }
 .wax-face svg { width: 29%; height: 28%; margin-bottom: -5%; filter: drop-shadow(0 1px 0 #f7dfa0) }
-.wax-face span { font: italic 600 clamp(1.3rem,2.6vw,2.6rem)/.9 var(--serif); letter-spacing: -.1em; padding-right: .1em }
+.wax-face span { font: italic 600 38cqi/.9 var(--serif); letter-spacing: -.1em; padding-right: .1em }
 .opened .flap-shadow { transform: rotateX(174deg); z-index: 1 }
 .opened .wax { opacity: 0; transform: translate(-50%,-80%) rotate(12deg) scale(1.05) }
 .opened .inner-card { transform: translateY(-65%) }
@@ -144,7 +144,7 @@ footer { display: flex; justify-content: space-between; align-items: center; pad
   .hero-copy { order: 3; max-width: 21rem; width: 89%; font-size: .95rem; line-height: 1.55 }
   .signature { order: 4; font-size: 1.55rem; margin-block: .65rem .85rem }
   .stage { order: 5; width: min(89%, 460px); margin: 0 auto } .flatlay { aspect-ratio: 1.45 } .flatlay::after { inset: 8px }
-  .envelope-art { width: 61% } .wax-face span { font-size: 1.35rem }
+  .envelope-art { width: 61% }
   .hero-open { order: 6; align-self: center; margin: 1.05rem 0 0 }
   .byline { width: 89%; margin-inline: auto; gap: .65rem; padding-block: .9rem 1rem; margin-top: 1.35rem }
   .byline span { font-size: .74rem; gap: .3rem } .byline svg { width: 13px; height: 13px }
