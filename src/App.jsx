@@ -13,7 +13,7 @@ function Envelope({ opened, onOpen }) {
       <span className="inner-card"><i>A &amp; M</i><small>March 6, 2027</small></span>
       <span className="pocket"/><span className="left-fold"/><span className="right-fold"/><span className="bottom-fold"/>
       <span className="flap-shadow"><span className="envelope-flap"/></span>
-      <span className="wax"><span className="wax-face"><Sprout size={20} strokeWidth={1.4}/><span>am</span></span></span>
+      <span className="wax"><span className="wax-face"><Sprout size={20} strokeWidth={1.4}/><span>AM</span></span></span>
     </span>
   </button>
 }
