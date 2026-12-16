@@ -14,7 +14,7 @@ async function inviteRequest(token, method, data, signal) {
     ...(data && { body: JSON.stringify(data) })
   })
   const json = await res.json().catch(() => ({}))
-  if (!res.ok || !json.name) throw new Error(json.message || 'We couldn’t open your invitation. Please try again in a moment.')
+  if (!res.ok || !json.name) throw Object.assign(new Error(json.message || 'We couldn’t open your invitation. Please try again in a moment.'), {status:res.status})
   return json
 }
 
@@ -22,27 +22,34 @@ export function useGuest() {
   const token = new URLSearchParams(window.location.search).get('invite')
   const [guest, setGuest] = useState(demo ? demoGuest : null)
   const [loadError, setLoadError] = useState('')
+  const [closed, setClosed] = useState(false)
   const [attempt, setAttempt] = useState(0)
   useEffect(() => {
     if (demo || !validToken.test(token || '')) return
     const controller = new AbortController()
     let active = true
     const timer = setTimeout(() => controller.abort(), 100000)
+    setClosed(false)
     setLoadError('')
     inviteRequest(token, 'GET', null, controller.signal).then(g => { if (active) setGuest(g) })
-      .catch(err => { if (active) setLoadError(err.name === 'AbortError' || err.name === 'TypeError' ? 'The invitation service is taking a little longer. Please try again.' : err.message) })
+      .catch(err => { if (active) setClosed(err.status === 410); if (active) setLoadError(err.name === 'AbortError' || err.name === 'TypeError' ? 'The invitation service is taking a little longer. Please try again.' : err.message) })
       .finally(() => clearTimeout(timer))
     return () => { active = false; clearTimeout(timer); controller.abort() }
   }, [token, attempt])
   async function save(data) {
-    const result = demo ? { ...demoGuest, ...data } : await inviteRequest(token, 'PUT', data, AbortSignal.timeout(100000))
-    setGuest(result)
+    try {
+      const result = demo ? { ...demoGuest, ...data } : await inviteRequest(token, 'PUT', data, AbortSignal.timeout(100000))
+      setGuest(result)
+    } catch (err) {
+      if (err.status === 410) { setClosed(true); setLoadError(err.message); setGuest(null) }
+      throw err
+    }
   }
-  return { guest, token, loadError, retry: () => setAttempt(n => n + 1), save }
+  return { guest, token, loadError, closed, retry: () => setAttempt(n => n + 1), save }
 }
 
 export function Rsvp({ state }) {
-  const { guest, token, loadError, retry, save } = state
+  const { guest, token, loadError, closed, retry, save } = state
   const [editing, setEditing] = useState(false)
   const [attendance, setAttendance] = useState('')
   const [note, setNote] = useState('')
@@ -61,7 +68,7 @@ export function Rsvp({ state }) {
     const valid = validToken.test(token || '')
     content = <div className="reply-status" role="status"><Mail size={25} strokeWidth={1.3}/>
       <p>{!token ? 'Please open the personal link in your invitation text to send your reply.' : !valid ? 'This link looks incomplete. Please reopen the invitation in your text.' : loadError || 'Opening your personal RSVP. This may take a moment…'}</p>
-      {loadError && <button className="text-button" onClick={retry}>Try again</button>}</div>
+      {loadError && !closed && <button className="text-button" onClick={retry}>Try again</button>}</div>
   } else if (guest.seats?.length) {
     content = <HouseholdRsvp guest={guest} save={state.save}/>
   } else if (guest.attendance !== 'pending' && !editing) {

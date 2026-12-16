@@ -12,6 +12,6 @@ export const event = {
     'Now we get to put a different kind of date on the calendar. We’re so happy to celebrate our engagement with the people who have cheered us on, near and far.'
   ],
   // Add a photo to client/public and set this to its filename, e.g. 'our-photo.jpg'.
-  photo: '',
-  photoAlt: 'Abraam and Maria together'
+  photo: 'abraam-and-maria.jpg',
+  photoAlt: 'Abraam and Maria holding hands on a wooden walkway'
 }
