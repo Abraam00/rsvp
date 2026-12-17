@@ -112,7 +112,7 @@ export default function App() {
             <div><Clock3/><h3>The time</h3><p>{party.time}<small>Eastern time</small></p></div>
             <div><MapPin/><h3>The venue</h3><p>{party.venue}<small>{party.address}<br/>{party.town} {party.zip}</small></p><a href={maps} target="_blank" rel="noreferrer">Directions <MoveUpRight size={14}/></a></div>
           </div>
-          <p className="age-note"><Heart size={17}/><span>We look forward to sharing this evening with guests <strong>ages 16 and up</strong>. Thank you for making arrangements for your little ones.</span></p>
+          <p className="age-note"><Heart size={17}/><span>We look forward to sharing this evening with guests <strong>ages 18 and up</strong>. Thank you for making arrangements for younger guests.</span></p>
         </div></section>
         <Rsvp state={guestState}/>
       </div>
