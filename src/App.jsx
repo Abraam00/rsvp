@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { CalendarDays, Camera, Clock3, Heart, MapPin, MoveUpRight, Sprout } from 'lucide-react'
+import { CalendarDays, Camera, Clock3, Heart, MapPin, MoveUpRight } from 'lucide-react'
 import { event as party } from './event.js'
 import { Rsvp, useGuest } from './Rsvp.jsx'
 
@@ -13,7 +13,7 @@ function Envelope({ opened, onOpen }) {
       <span className="inner-card"><i>A &amp; M</i><small>March 6, 2027</small></span>
       <span className="pocket"/><span className="left-fold"/><span className="right-fold"/><span className="bottom-fold"/>
       <span className="flap-shadow"><span className="envelope-flap"/></span>
-      <span className="wax"><span className="wax-face"><Sprout size={20} strokeWidth={1.4}/><span>A&amp;M</span></span></span>
+      <span className="wax"><span className="wax-face"><span>A&amp;M</span></span></span>
     </span>
   </button>
 }
