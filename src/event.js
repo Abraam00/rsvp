@@ -2,7 +2,7 @@ export const event = {
   firstName: 'Abraam',
   secondName: 'Maria',
   date: 'Saturday, March 6, 2027',
-  time: '6:00 PM',
+  time: '5:00 PM',
   venue: 'The Shores Resort & Spa',
   town: 'Daytona Beach Shores, Florida',
   address: '2637 South Atlantic Avenue',
